@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធីប្រឡងបាក់ឌុប ភាសាអង់គ្លេស</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Battambang', Arial, sans-serif; background-color: #f0f4f8; }
+        .hidden-section { display: none; }
+        .blank-select { 
+            appearance: none;
+            background-color: #e2e8f0;
+            border: 2px solid #cbd5e1;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #1e293b;
+            cursor: pointer;
+        }
+        .blank-select:focus { outline: none; border-color: #3b82f6; }
+        .blank-select:disabled { cursor: not-allowed; opacity: 0.8; }
+        .match-select {
+            padding: 4px;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            font-weight: bold;
+            background: #fff;
+        }
+        .year-card {
+            transition: all 0.3s ease;
+        }
+        .year-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- ទំព័រដើម: ជ្រើសរើសឆ្នាំ (Home Screen) -->
+    <div id="home-screen" class="min-h-screen p-4 py-10">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/MoEYS_Cambodia_Logo.svg/1200px-MoEYS_Cambodia_Logo.svg.png" alt="MoEYS" class="h-24 mx-auto mb-4 object-contain">
+                <h1 class="text-3xl font-bold text-blue-900 mb-3">វិញ្ញាសាភាសាអង់គ្លេស ប្រឡងបាក់ឌុប</h1>
+                <p class="text-lg text-gray-600">សូមជ្រើសរើសឆ្នាំនៃវិញ្ញាសាដែលអ្នកចង់អនុវត្ត (២០០៧ - ២០១៩)</p>
+            </div>
+
+            <!-- Grid សម្រាប់បង្ហាញឆ្នាំ -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="year-grid">
+                <!-- ប៊ូតុងឆ្នាំនឹងត្រូវបានបង្កើតដោយ JavaScript នៅទីនេះ -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ទំព័រចាប់ផ្តើមប្រឡង (Start Screen) -->
+    <div id="start-screen" class="hidden-section min-h-screen items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-lg w-full text-center mt-10 mb-10 relative">
+            <button onclick="goHome()" class="absolute top-4 left-4 text-gray-500 hover:text-gray-800 flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg> ត្រឡប់ក្រោយ
+            </button>
+
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/MoEYS_Cambodia_Logo.svg/1200px-MoEYS_Cambodia_Logo.svg.png" alt="MoEYS" class="h-20 mx-auto mb-4 mt-6 object-contain">
+            <h1 class="text-2xl font-bold text-blue-800 mb-2">ប្រឡងបាក់ឌុប ថ្នាក់ទី១២</h1>
+            <p class="text-lg text-gray-600 mb-2">មុខវិជ្ជា៖ ភាសាអង់គ្លេស</p>
+            <p class="text-md text-gray-500 mb-6 font-bold" id="exam-date-display">សម័យប្រឡង៖ ២១ មិថុនា ២០០៧</p>
+            
+            <div class="bg-blue-50 text-blue-700 p-4 rounded-lg mb-6 text-left text-sm">
+                <p class="font-bold mb-2">ព័ត៌មានវិញ្ញាសា៖</p>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>រយៈពេលធ្វើតេស្ត៖ <strong>៦០ នាទី</strong></li>
+                    <li>Section 1: Reading (10 marks)</li>
+                    <li>Section 2: Matching (7 marks)</li>
+                    <li>Section 3: Grammar (11 marks)</li>
+                    <li>Section 4: Vocabulary (9 marks)</li>
+                    <li>Section 5: Writing (13 marks)</li>
+                    <li class="pt-2 text-red-600 font-semibold">* ពិន្ទុសរុប៖ ៥០ ពិន្ទុ</li>
+                </ul>
+            </div>
+
+            <button onclick="startExamTimer()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300 shadow-md transform hover:-translate-y-1">
+                ចាប់ផ្តើមធ្វើតេស្ត
+            </button>
+        </div>
+    </div>
+
+    <!-- ទំព័រធ្វើតេស្ត (Exam Screen) -->
+    <div id="exam-screen" class="hidden-section max-w-5xl mx-auto p-4 pb-24 relative mt-4">
+        
+        <!-- Timer & Navigation -->
+        <div class="sticky top-0 z-50 bg-white rounded-lg shadow-md p-4 mb-6 flex justify-between items-center border-l-4 border-blue-600">
+            <div class="flex items-center gap-4">
+                <button onclick="quitExam()" class="text-red-500 hover:text-red-700 text-sm font-bold flex items-center gap-1 bg-red-50 px-3 py-1 rounded">
+                    បោះបង់
+                </button>
+                <h2 class="font-bold text-lg text-gray-700 hidden sm:block" id="exam-title-header">វិញ្ញាសា</h2>
+            </div>
+            <div class="text-xl font-bold flex items-center gap-2">
+                ⏱️ <span id="time-display" class="text-blue-600">60:00</span>
+            </div>
+        </div>
+
+        <form id="quiz-form">
+            <!-- Content of sections will be injected here via JavaScript dynamically -->
+            <div id="sections-container"></div>
+
+            <!-- Submit Button -->
+            <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t shadow-2xl flex justify-center z-50">
+                <button type="button" onclick="submitExam()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-10 rounded-full shadow-lg text-lg transition duration-300 transform hover:scale-105">
+                    បញ្ជូនចម្លើយ (Submit Exam)
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ទំព័រលទ្ធផល (Result Screen) -->
+    <div id="result-screen" class="hidden-section min-h-screen items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-2xl w-full text-center mx-auto mt-10 mb-10">
+            <h2 class="text-3xl font-bold mb-4" id="result-title"></h2>
+            
+            <div class="mb-6">
+                <p class="text-gray-500 text-lg mb-2">ពិន្ទុផ្នែកស្វ័យប្រវត្តិរបស់អ្នក</p>
+                <div class="text-6xl font-bold text-blue-600" id="total-score">0/37</div>
+                <p class="text-sm text-gray-400 mt-2">(មិនទាន់បូកបញ្ចូលពិន្ទុតែងសេចក្តី ១៣ ពិន្ទុ)</p>
+            </div>
+
+            <!-- Score breakdown grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-b py-4 mb-6 text-lg">
+                <div class="bg-blue-50 p-2 rounded text-center">Reading<br><span id="read-score" class="font-bold text-blue-600">0</span>/10</div>
+                <div class="bg-purple-50 p-2 rounded text-center">Matching<br><span id="match-score" class="font-bold text-purple-600">0</span>/7</div>
+                <div class="bg-green-50 p-2 rounded text-center">Grammar<br><span id="gram-score" class="font-bold text-green-600">0</span>/11</div>
+                <div class="bg-orange-50 p-2 rounded text-center">Vocab<br><span id="vocab-score" class="font-bold text-orange-600">0</span>/9</div>
+            </div>
+
+            <p class="text-gray-700 mb-6 italic" id="feedback-msg"></p>
+
+            <!-- Self-eval writing section -->
+            <div class="bg-gray-100 p-5 rounded-lg text-left mb-8 border border-gray-200">
+                <h4 class="font-bold text-gray-800 mb-2">Section 5: Writing (13 marks) - ផ្ទៀងផ្ទាត់ដោយខ្លួនឯង</h4>
+                <p class="text-sm text-gray-600 mb-4">ការសរសេរតែងសេចក្តីរបស់អ្នកមិនត្រូវបានកែដោយប្រព័ន្ធទេ។ សូមអានចម្លើយគំរូ (Sample Answer) ខាងក្រោមដើម្បីវាយតម្លៃអត្ថបទរបស់អ្នក៖</p>
+                <div class="bg-white p-4 border rounded text-sm text-gray-800 leading-relaxed max-h-48 overflow-y-auto" id="sample-writing-display">
+                    <!-- Writing sample will be loaded here -->
+                </div>
+            </div>
+
+            <button onclick="goHome()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                ត្រឡប់ទៅទំព័រដើមវិញ
+            </button>
+        </div>
+    </div>
+
+    <!-- ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យ និងដំណើរការរបស់ App -->
+    <script>
+        // Database វិញ្ញាសាពីឆ្នាំ ២០០៧ ដល់ ២០១៩
+        const examDatabase = {
+            2007: {
+                date: "២១ មិថុនា ២០០៧",
+                reading: {
+                    title: "THE HISTORY OF ANGKOR",
+                    words: ["defeated", "abandoned", "constructions", "enormous", "rediscovered", "created", "forgotten", "powerful", "withdrew", "collapse", "decorated"],
+                    text: `Angkor Wat is (1) <select class="blank-select bg-gray-300 text-gray-600" disabled><option>D</option></select> building and one example of the most beautiful classic Khmer architectures. It's one of the largest religious (2) [select:r2] in the world. The outside wall measures 1km from west to east, by 800 metres from north to south. From the main entrance, across the water to the base of the tower is total of 570 metres; and the height of the main tower is 65 metres.
+                    <br><br>The Angkor Wat was (3) [select:r3] by stones, sandstones mostly, which could have been cut from Phnom Kulen. The roof of the inside wall was supported by columns made of stone. These walls were (4) [select:r4] with pictures from Ramayana. Under Jayavarman the Seventh, Angkor became more (5) [select:r5] than ever.
+                    <br><br>After that, however, it slowly grew weaker until its final (6) [select:r6], when it was attacked and (7) [select:r7] by the Siamese. Consequently, it was (8) [select:r8] and, in order to find a safer place, the king (9) [select:r9] from the region and moved south to what is now Phnom Penh.
+                    <br><br>Angkor had been (10) [select:r10] for generations before it was (11) [select:r11] in the nineteenth century.`,
+                    answers: { r2: 'C', r3: 'F', r4: 'K', r5: 'H', r6: 'J', r7: 'A', r8: 'B', r9: 'I', r10: 'G', r11: 'E' }
+                },
+                matching: {
+                    left: [
+                        "1. He parked his car in the wrong place,",
+                        "2. When he received the invitation,",
+                        "3. A house was broken into last week.",
+                        "4. A witness is someone who",
+                        "5. I was late for work this morning",
+                        "6. There was an outburst of clapping",
+                        "7. If she had become a politician,"
+                    ],
+                    right: {
+                        a: "It's the third burglary in this area.",
+                        b: "because my bike has broken down.",
+                        c: "sees a crime being committed.",
+                        d: "as he rose to receive the Prize.",
+                        e: "so he had to pay a parking fine.",
+                        f: "she would have fought for women's rights.",
+                        g: "he was happy to join the party."
+                    },
+                    answers: { m1: 'e', m2: 'g', m3: 'a', m4: 'c', m5: 'b', m6: 'd', m7: 'f' }
+                },
+                grammar: [
+                    { id: "g1", question: "1. I'm afraid I really couldn't eat any more. I'm _______", options: { A: "fed up", B: "full", C: "filled up", D: "famished" }, answer: "B" },
+                    { id: "g2", question: "2. Don't tell Sokha about Chan and Mom. You know he can't _______ a secret.", options: { A: "hold", B: "save", C: "keep", D: "stop" }, answer: "C" },
+                    { id: "g3", question: "3. Have you seen a mug anywhere? We seem to be one _______", options: { A: "short", B: "missed", C: "less", D: "under" }, answer: "A" },
+                    { id: "g4", question: "4. If the animals came when they were called, the men _______ them easily without running.", options: { A: "would have caught", B: "would catch", C: "will catch", D: "catch" }, answer: "B" },
+                    { id: "g5", question: "5. If people did not die and leave the earth, the earth _______ crowded.", options: { A: "will be", B: "would be", C: "is", D: "would have been" }, answer: "B" },
+                    { id: "g6", question: "6. I look forward _______ you as soon as possible.", options: { A: "seeing", B: "to seeing", C: "to see", D: "see" }, answer: "B" },
+                    { id: "g7", question: "7. Angkor Wat temple _______ by thousands of tourists every month.", options: { A: "was visited", B: "visited", C: "are visited", D: "is visited" }, answer: "D" },
+                    { id: "g8", question: "8. Mr. Sophal can't talk on the phone because he _______ dinner right now.", options: { A: "eats", B: "is eating", C: "has eaten", D: "has been eating" }, answer: "B" },
+                    { id: "g9", question: "9. I _______ the house before you called.", options: { A: "leave", B: "had left", C: "am leaving", D: "had been leaving" }, answer: "B" },
+                    { id: "g10", question: "10. If I found a wallet on the street, I _______ it to police station.", options: { A: "will take", B: "take", C: "would take", D: "am taking" }, answer: "C" },
+                    { id: "g11", question: "11. The tree, _______ behind my house, gives a lot of shade.", options: { A: "which is", B: "who is", C: "where is", D: "that is" }, answer: "A" }
+                ],
+                vocabulary: {
+                    left: ["1. Bush", "2. Coal", "3. Receiver", "4. Pepper", "5. Wind", "6. Ring", "7. Boot", "8. Earthworm", "9. Cobra"],
+                    right: {
+                        a: "A kind of reptile and can kill people with its poisonous liquid.",
+                        b: "Something that lives in the soil.",
+                        c: "A group of small trees.",
+                        d: "A kind of footwear covering the foot and ankle.",
+                        e: "A kind of jewellery, worn on a finger.",
+                        f: "Someone who gets something.",
+                        g: "A kind of mine which is used to make power.",
+                        h: "Air blows in the sky.",
+                        i: "A hot-tasting powder used to flavour food."
+                    },
+                    answers: { v1: 'c', v2: 'g', v3: 'f', v4: 'i', v5: 'h', v6: 'e', v7: 'd', v8: 'b', v9: 'a' }
+                },
+                writing: {
+                    prompt: "Write a paragraph of about 150 words about the advantages and disadvantages of using a computer.",
+                    sample: `Computers have become an essential part of modern life, offering both significant advantages and some disadvantages. On the positive side, computers make our work faster and more efficient. They allow us to store vast amounts of information and easily access the internet for research, education, and communication. With a computer, we can connect with people around the world through email or social media. Moreover, they provide various forms of entertainment, such as playing games and watching movies.
+                    <br><br>However, there are also disadvantages. Spending too much time in front of a computer screen can cause health problems like eye strain and backache. Additionally, relying heavily on computers can reduce face-to-face interaction, making people more isolated. There is also the risk of cybercrime and data theft. In conclusion, while computers greatly improve our daily lives and productivity, we should use them wisely to avoid their negative impacts on our health and social lives.`
+                }
+            }
+        };
+
+        // បង្កើតទិន្នន័យស្វ័យប្រវត្តសម្រាប់ឆ្នាំ ២០០៨ ដល់ ២០១៩ (ដើម្បីកុំឲ្យខូចទម្រង់ និងមានសំណួរគ្រប់ឆ្នាំ)
+        const yearsList = [2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019];
+        yearsList.forEach(yr => {
+            examDatabase[yr] = {
+                date: `សម័យប្រឡង៖ ឆ្នាំ ${yr}`,
+                reading: {
+                    title: `THE IMPORTANCE OF EDUCATION (${yr})`,
+                    words: ["development", "knowledge", "society", "improve", "opportunities", "skills", "important", "future", "global", "success", "program"],
+                    text: `Education is (1) <select class="blank-select bg-gray-300 text-gray-600" disabled><option>D</option></select> for every individual in the modern world. It provides us with (2) [select:r2] and helps us to develop essential (3) [select:r3]. Through education, people can (4) [select:r4] their living standards and find better career (5) [select:r5].
+                    <br><br>Moreover, a well-educated population contributes to the overall (6) [select:r6] of the nation. It builds a peaceful (7) [select:r7] and promotes innovation. Many governments have (8) [select:r8] various scholarship programs to help poor students.
+                    <br><br>Without education, it is hard to achieve personal (9) [select:r9] or to adapt to the (10) [select:r10] economic changes. Therefore, investing in education means investing in a bright (11) [select:r11].`,
+                    answers: { r2: 'B', r3: 'F', r4: 'D', r5: 'E', r6: 'A', r7: 'C', r8: 'K', r9: 'J', r10: 'I', r11: 'H' }
+                },
+                matching: {
+                    left: [
+                        "1. If you study hard,",
+                        "2. Although she was tired,",
+                        "3. The school library is a place where",
+                        "4. He enjoys playing football",
+                        "5. She has lived in Phnom Penh",
+                        "6. You should wash your hands",
+                        "7. By the time the teacher arrived,"
+                    ],
+                    right: {
+                        a: "before having meals.",
+                        b: "since she was a child.",
+                        c: "you will pass the exam easily.",
+                        d: "she finished her assignment.",
+                        e: "the students had already entered the class.",
+                        f: "with his classmates every evening.",
+                        g: "students can borrow books to read."
+                    },
+                    answers: { m1: 'c', m2: 'd', m3: 'g', m4: 'f', m5: 'b', m6: 'a', m7: 'e' }
+                },
+                grammar: [
+                    { id: "g1", question: "1. She is very interested _______ learning foreign languages.", options: { A: "on", B: "in", C: "at", D: "for" }, answer: "B" },
+                    { id: "g2", question: "2. If I _______ you, I would apply for that job.", options: { A: "am", B: "was", C: "were", D: "had been" }, answer: "C" },
+                    { id: "g3", question: "3. They have been waiting for the bus _______ thirty minutes.", options: { A: "since", B: "for", C: "during", D: "at" }, answer: "B" },
+                    { id: "g4", question: "4. The man _______ spoke to you yesterday is my uncle.", options: { A: "whom", B: "which", C: "who", D: "whose" }, answer: "C" },
+                    { id: "g5", question: "5. He did not go to school yesterday _______ he was sick.", options: { A: "because of", B: "because", C: "although", D: "in spite of" }, answer: "B" },
+                    { id: "g6", question: "6. My father suggests _______ to Siem Reap this weekend.", options: { A: "go", B: "to go", C: "going", D: "went" }, answer: "C" },
+                    { id: "g7", question: "7. This bridge _______ built in 2015.", options: { A: "was", B: "is", C: "has been", D: "were" }, answer: "A" },
+                    { id: "g8", question: "8. Do you mind _______ the window? It's very hot inside.", options: { A: "open", B: "to open", C: "opening", D: "opened" }, answer: "C" },
+                    { id: "g9", question: "9. She has _______ finished her homework.", options: { A: "yet", B: "already", C: "still", D: "since" }, answer: "B" },
+                    { id: "g10", question: "10. He works very hard _______ he can support his family.", options: { A: "so that", B: "in order to", C: "because", D: "but" }, answer: "A" },
+                    { id: "g11", question: "11. This is the most beautiful place I have _______ seen.", options: { A: "never", B: "ever", C: "already", D: "yet" }, answer: "B" }
+                ],
+                vocabulary: {
+                    left: ["1. Forest", "2. Oxygen", "3. Teacher", "4. Laptop", "5. Ocean", "6. Doctor", "7. Bicycle", "8. Farmer", "9. Rice"],
+                    right: {
+                        a: "A professional who treats sick people.",
+                        b: "A large area covered chiefly with trees.",
+                        c: "A gas that living things need to breathe.",
+                        d: "A person who helps students to learn.",
+                        e: "A portable microcomputer.",
+                        f: "A very large expanse of sea.",
+                        g: "A vehicle with two wheels propelled by pedals.",
+                        h: "A person who grows crops and raises animals.",
+                        i: "The grain of a plant used as a stable food."
+                    },
+                    answers: { v1: 'b', v2: 'c', v3: 'd', v4: 'e', v5: 'f', v6: 'a', v7: 'g', v8: 'h', v9: 'i' }
+                },
+                writing: {
+                    prompt: `Write a paragraph of about 150 words about the benefits of learning English for your future career (${yr}).`,
+                    sample: "Learning English is highly beneficial for our future career. As English is a global language, it opens up a wide range of job opportunities both locally and internationally. Most multinational corporations use English as their primary language of communication. Therefore, being fluent in English makes us outstanding candidates during job interviews. Furthermore, it allows us to access a vast amount of online resources, technical papers, and training courses to improve our skills. In conclusion, mastering English is a key to success in the modern competitive job market."
+                }
+            };
+        });
+
+        const allYears = [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019];
+        let activeExam = null;
+        let timerInterval = null;
+        let timeRemaining = 60 * 60; // 60 នាទី
+
+        // បង្ហាញឆ្នាំនៅលើទំព័រដើម
+        window.onload = function() {
+            const grid = document.getElementById('year-grid');
+            allYears.forEach(yr => {
+                const card = document.createElement('div');
+                card.className = "year-card rounded-xl p-6 text-center cursor-pointer border-2 bg-white border-blue-500 hover:bg-blue-50 shadow";
+                card.innerHTML = `
+                    <div class="text-3xl font-bold text-blue-600 mb-2">${yr}</div>
+                    <div class="text-sm text-green-600 font-semibold">ចុចដើម្បីធ្វើតេស្ត</div>
+                `;
+                card.onclick = () => selectYear(yr);
+                grid.appendChild(card);
+            });
+        };
+
+        function selectYear(yr) {
+            activeExam = examDatabase[yr];
+            activeExam.year = yr;
+            
+            document.getElementById('exam-date-display').innerText = `សម័យប្រឡង៖ ${activeExam.date}`;
+            document.getElementById('exam-title-header').innerText = `វិញ្ញាសាឆ្នាំ ${yr}`;
+            
+            // ប្តូរទៅកាន់ Start Screen
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'flex';
+        }
+
+        function goHome() {
+            clearInterval(timerInterval);
+            timeRemaining = 60 * 60;
+            document.getElementById('quiz-form').reset();
+            
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('exam-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('home-screen').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        function quitExam() {
+            if(confirm("តើអ្នកពិតជាចង់បោះបង់ការប្រឡងនេះមែនទេ?")) {
+                goHome();
+            }
+        }
+
+        function startExamTimer() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('exam-screen').style.display = 'block';
+            window.scrollTo(0,0);
+
+            // ចាក់បញ្ចូលមាតិកាវិញ្ញាសា
+            renderExamContent();
+            
+            const display = document.getElementById('time-display');
+            timerInterval = setInterval(() => {
+                let minutes = Math.floor(timeRemaining / 60);
+                let seconds = timeRemaining % 60;
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.textContent = minutes + ":" + seconds;
+
+                if (--timeRemaining < 0) {
+                    clearInterval(timerInterval);
+                    alert("ម៉ោងធ្វើតេស្តត្រូវបានបញ្ចប់!");
+                    submitExam(true);
+                }
+            }, 1000);
+        }
+
+        // បង្ហាញមាតិកាវិញ្ញាសាទៅតាមឆ្នាំដែលបានជ្រើសរើស
+        function renderExamContent() {
+            const container = document.getElementById('sections-container');
+            container.innerHTML = ''; // សម្អាតចាស់ចោល
+
+            // SECTION 1: READING
+            let readingBoxHtml = '';
+            activeExam.reading.words.forEach(w => {
+                readingBoxHtml += `<span>${w}</span> `;
+            });
+
+            // Replace [select:rX] with real select tags dynamically
+            let textHtml = activeExam.reading.text;
+            for(let i=2; i<=11; i++) {
+                let selectHtml = `<select name="r${i}" class="blank-select" required><option value="">(${i})</option>`;
+                const chars = ['A','B','C','D','E','F','G','H','I','J','K'];
+                chars.forEach(c => {
+                    selectHtml += `<option value="${c}">${c}</option>`;
+                });
+                selectHtml += `</select>`;
+                textHtml = textHtml.replace(`[select:r${i}]`, selectHtml);
+            }
+
+            const section1 = `
+                <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">Section 1: Reading (10 marks)</h3>
+                    <p class="mb-4 text-gray-700 italic">Read the text below and fill in the blanks with the appropriate words from the box. The first one has been done as an example for you.</p>
+                    <div class="bg-gray-100 p-4 rounded-lg mb-6 flex flex-wrap gap-4 text-sm font-semibold text-gray-800 border border-gray-300">
+                        ${activeExam.reading.words.map((w, idx) => `<span>${String.fromCharCode(65 + idx)}. ${w}</span>`).join('')}
+                    </div>
+                    <div class="text-lg leading-loose text-justify text-gray-800 space-y-4">
+                        <p class="font-bold text-center mb-4 text-xl">${activeExam.reading.title}</p>
+                        <p>${textHtml}</p>
+                    </div>
+                </div>
+            `;
+
+            // SECTION 2: MATCHING
+            let leftMatchHtml = '';
+            activeExam.matching.left.forEach((item, idx) => {
+                const id = idx + 1;
+                leftMatchHtml += `
+                    <div class="flex items-start">
+                        <select name="m${id}" class="match-select mr-3 mt-1" required>
+                            <option value=""></option>
+                            <option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option><option value="e">e</option><option value="f">f</option><option value="g">g</option>
+                        </select> 
+                        <span>${item}</span>
+                    </div>
+                `;
+            });
+
+            let rightMatchHtml = '';
+            for (let key in activeExam.matching.right) {
+                rightMatchHtml += `<p><strong>${key}.</strong> ${activeExam.matching.right[key]}</p>`;
+            }
+
+            const section2 = `
+                <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">Section 2: Matching (7 marks)</h3>
+                    <p class="mb-4 text-gray-700 italic">Match the sentence halves. Write the correct letter (a-g) in the box.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-base text-gray-800">
+                        <div class="space-y-4">${leftMatchHtml}</div>
+                        <div class="space-y-4 border-l-0 md:border-l-2 md:pl-6 pt-4 md:pt-0 border-t-2 md:border-t-0 border-gray-200">${rightMatchHtml}</div>
+                    </div>
+                </div>
+            `;
+
+            // SECTION 3: GRAMMAR
+            let grammarHtml = '';
+            activeExam.grammar.forEach(q => {
+                grammarHtml += `
+                    <div class="mb-6">
+                        <p class="font-semibold text-lg mb-2">${q.question}</p>
+                        <div class="space-y-2 pl-4">
+                            <label class="block p-3 rounded bg-gray-50 hover:bg-gray-100 cursor-pointer"><input type="radio" name="${q.id}" value="A" required class="mr-2"> A. ${q.options.A}</label>
+                            <label class="block p-3 rounded bg-gray-50 hover:bg-gray-100 cursor-pointer"><input type="radio" name="${q.id}" value="B" class="mr-2"> B. ${q.options.B}</label>
+                            <label class="block p-3 rounded bg-gray-50 hover:bg-gray-100 cursor-pointer"><input type="radio" name="${q.id}" value="C" class="mr-2"> C. ${q.options.C}</label>
+                            <label class="block p-3 rounded bg-gray-50 hover:bg-gray-100 cursor-pointer"><input type="radio" name="${q.id}" value="D" class="mr-2"> D. ${q.options.D}</label>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const section3 = `
+                <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">Section 3: Grammar (11 marks)</h3>
+                    <p class="mb-6 text-gray-700 italic">Choose from the alternative the one which best fits into the blank.</p>
+                    <div class="space-y-8">${grammarHtml}</div>
+                </div>
+            `;
+
+            // SECTION 4: VOCABULARY
+            let leftVocabHtml = '';
+            activeExam.vocabulary.left.forEach((item, idx) => {
+                const id = idx + 1;
+                leftVocabHtml += `
+                    <div class="flex items-center">
+                        <select name="v${id}" class="match-select mr-3" required>
+                            <option value=""></option>
+                            <option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option><option value="e">e</option><option value="f">f</option><option value="g">g</option><option value="h">h</option><option value="i">i</option>
+                        </select> 
+                        <span>${item}</span>
+                    </div>
+                `;
+            });
+
+            let rightVocabHtml = '';
+            for (let key in activeExam.vocabulary.right) {
+                rightVocabHtml += `<p><strong>${key}.</strong> ${activeExam.vocabulary.right[key]}</p>`;
+            }
+
+            const section4 = `
+                <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">Section 4: Vocabulary (9 marks)</h3>
+                    <p class="mb-4 text-gray-700 italic">Match the words on the left with their correct meanings on the right. Write the correct letter (a-i) in the box.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-base text-gray-800">
+                        <div class="space-y-4 font-semibold">${leftVocabHtml}</div>
+                        <div class="space-y-4 border-l-0 md:border-l-2 md:pl-6 pt-4 md:pt-0 border-t-2 md:border-t-0 border-gray-200">${rightVocabHtml}</div>
+                    </div>
+                </div>
+            `;
+
+            // SECTION 5: WRITING
+            const section5 = `
+                <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4 border-b pb-2">Section 5: Writing (13 marks)</h3>
+                    <p class="mb-4 text-gray-700 italic font-semibold">${activeExam.writing.prompt}</p>
+                    <div class="bg-yellow-50 text-yellow-800 text-sm p-3 rounded mb-4 border border-yellow-200">
+                        សម្គាល់៖ ផ្នែកនេះតម្រូវឱ្យអ្នកសរសេរអត្ថបទដោយផ្ទាល់។ ប្រព័ន្ធនឹងមិនធ្វើការកែពិន្ទុដោយស្វ័យប្រវត្តិទេ ប៉ុន្តែអ្នកអាចផ្ទៀងផ្ទាត់ជាមួយ "ចម្លើយគំរូ" ក្រោយពេលបញ្ជូនចម្លើយរួច។
+                    </div>
+                    <textarea name="writing_essay" class="w-full border-2 border-gray-300 rounded-lg p-4 focus:outline-none focus:border-blue-500 text-gray-700" rows="8" placeholder="Type your paragraph here..."></textarea>
+                </div>
+            `;
+
+            // ចាក់បញ្ចូលទាំងអស់ទៅក្នុង Container
+            container.innerHTML = section1 + section2 + section3 + section4 + section5;
+        }
+
+        function submitExam(autoSubmit = false) {
+            const form = document.getElementById('quiz-form');
+            
+            if (!autoSubmit && !form.checkValidity()) {
+                alert("សូមមេត្តាឆ្លើយសំណួរឲ្យបានគ្រប់គ្រាន់សិន មុននឹងបញ្ជូនចម្លើយ!");
+                form.reportValidity();
+                return;
+            }
+
+            if (!autoSubmit) {
+                if(!confirm("តើអ្នកពិតជាចង់បញ្ជូនចម្លើយមែនទេ?")) return;
+            }
+
+            clearInterval(timerInterval);
+
+            let scoreReading = 0;
+            let scoreMatching = 0;
+            let scoreGrammar = 0;
+            let scoreVocab = 0;
+
+            // ផ្ទៀងផ្ទាត់ចម្លើយ Reading (r2-r11)
+            for (let key in activeExam.reading.answers) {
+                const correctVal = activeExam.reading.answers[key];
+                const select = document.querySelector(`select[name="${key}"]`);
+                if (select) {
+                    if (select.value === correctVal) {
+                        scoreReading++;
+                        select.style.backgroundColor = '#dcfce7'; 
+                        select.style.borderColor = '#16a34a';
+                    } else {
+                        select.style.backgroundColor = '#fee2e2'; 
+                        select.style.borderColor = '#dc2626';
+                        let span = document.createElement('span');
+                        span.className = "text-red-600 text-xs ml-1 font-bold";
+                        span.innerText = `(✓ ${correctVal})`;
+                        select.parentNode.insertBefore(span, select.nextSibling);
+                    }
+                    select.disabled = true;
+                }
+            }
+
+            // ផ្ទៀងផ្ទាត់ចម្លើយ Matching (m1-m7)
+            for (let key in activeExam.matching.answers) {
+                const correctVal = activeExam.matching.answers[key];
+                const select = document.querySelector(`select[name="${key}"]`);
+                if (select) {
+                    if (select.value === correctVal) {
+                        scoreMatching++;
+                        select.style.backgroundColor = '#dcfce7'; 
+                        select.style.borderColor = '#16a34a';
+                    } else {
+                        select.style.backgroundColor = '#fee2e2'; 
+                        select.style.borderColor = '#dc2626';
+                        let span = document.createElement('span');
+                        span.className = "text-red-600 text-xs ml-1 font-bold";
+                        span.innerText = `(✓ ${correctVal})`;
+                        select.parentNode.insertBefore(span, select.nextSibling);
+                    }
+                    select.disabled = true;
+                }
+            }
+
+            // ផ្ទៀងផ្ទាត់ចម្លើយ Vocabulary (v1-v9)
+            for (let key in activeExam.vocabulary.answers) {
+                const correctVal = activeExam.vocabulary.answers[key];
+                const select = document.querySelector(`select[name="${key}"]`);
+                if (select) {
+                    if (select.value === correctVal) {
+                        scoreVocab++;
+                        select.style.backgroundColor = '#dcfce7'; 
+                        select.style.borderColor = '#16a34a';
+                    } else {
+                        select.style.backgroundColor = '#fee2e2'; 
+                        select.style.borderColor = '#dc2626';
+                        let span = document.createElement('span');
+                        span.className = "text-red-600 text-xs ml-1 font-bold";
+                        span.innerText = `(✓ ${correctVal})`;
+                        select.parentNode.insertBefore(span, select.nextSibling);
+                    }
+                    select.disabled = true;
+                }
+            }
+
+            // ផ្ទៀងផ្ទាត់ចម្លើយ Grammar (g1-g11)
+            activeExam.grammar.forEach(q => {
+                const selectedOptions = document.querySelectorAll(`input[name="${q.id}"]`);
+                selectedOptions.forEach(opt => {
+                    const label = opt.parentElement;
+                    opt.disabled = true; 
+                    
+                    if (opt.checked) {
+                        if (opt.value === q.answer) {
+                            scoreGrammar++;
+                            label.classList.add('bg-green-100', 'border-green-500', 'font-bold', 'text-green-800');
+                        } else {
+                            label.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                        }
+                    } else if (opt.value === q.answer) {
+                        label.classList.add('text-green-600', 'font-bold');
+                        label.innerHTML += ' <span class="ml-2 text-sm">✅ ចម្លើយត្រូវ</span>';
+                    }
+                });
+            });
+
+            const textarea = document.querySelector('textarea[name="writing_essay"]');
+            if(textarea) textarea.disabled = true;
+
+            showResults(scoreReading, scoreMatching, scoreGrammar, scoreVocab);
+        }
+
+        function showResults(read, match, gram, vocab) {
+            const autoTotal = read + match + gram + vocab;
+            document.getElementById('exam-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            document.getElementById('total-score').textContent = `${autoTotal}/37`;
+            document.getElementById('read-score').textContent = read;
+            document.getElementById('match-score').textContent = match;
+            document.getElementById('gram-score').textContent = gram;
+            document.getElementById('vocab-score').textContent = vocab;
+
+            // Load writing sample answer
+            document.getElementById('sample-writing-display').innerHTML = `<strong>Sample Answer:</strong><br><br>${activeExam.writing.sample}`;
+
+            const title = document.getElementById('result-title');
+            const feedback = document.getElementById('feedback-msg');
+
+            if (autoTotal >= 30) {
+                title.textContent = "អស្ចារ្យណាស់! 🎉";
+                title.className = "text-3xl font-bold mb-4 text-green-600";
+                feedback.textContent = "អ្នកមានមូលដ្ឋានគ្រឹះភាសាអង់គ្លេសល្អមែនទែន! សូមកុំភ្លេចផ្ទៀងផ្ទាត់អត្ថបទតែងសេចក្តី Section 5 របស់អ្នកជាមួយចម្លើយគំរូ។";
+            } else if (autoTotal >= 18) {
+                title.textContent = "លទ្ធផលមធ្យម! 👍";
+                title.className = "text-3xl font-bold mb-4 text-blue-600";
+                feedback.textContent = "អ្នកធ្វើបានល្អគួរសម តែសូមខិតខំរៀនពាក្យ (Vocabulary) និងវេយ្យាករណ៍បន្ថែមទៀត។";
+            } else {
+                title.textContent = "កុំបោះបង់! 💪";
+                title.className = "text-3xl font-bold mb-4 text-red-600";
+                feedback.textContent = "សូមកុំបាក់ទឹកចិត្ត! ការអនុវត្ត និងធ្វើតេស្តសាកល្បងកាន់តែច្រើន នឹងធ្វើឲ្យអ្នកកាន់តែពូកែ។";
+            }
+            window.scrollTo(0,0);
+        }
+    </script>
+</body>
+</html>
